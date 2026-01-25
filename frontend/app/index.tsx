@@ -80,22 +80,30 @@ export default function QuranReader() {
     setIsPageBookmarked(bookmarked);
   }, [currentPage, bookmarks]);
 
-  // Auto-hide controls
+  // Auto-hide controls after some time (but not on first load)
   useEffect(() => {
-    if (showControls) {
+    if (showControls && !firstLoad) {
       if (controlsTimeoutRef.current) {
         clearTimeout(controlsTimeoutRef.current);
       }
       controlsTimeoutRef.current = setTimeout(() => {
         setShowControls(false);
-      }, 5000);
+      }, 8000); // 8 seconds
     }
     return () => {
       if (controlsTimeoutRef.current) {
         clearTimeout(controlsTimeoutRef.current);
       }
     };
-  }, [showControls]);
+  }, [showControls, firstLoad]);
+  
+  // Set firstLoad to false after a delay
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFirstLoad(false);
+    }, 10000); // After 10 seconds, allow auto-hide
+    return () => clearTimeout(timer);
+  }, []);
 
   const loadInitialData = async () => {
     try {
