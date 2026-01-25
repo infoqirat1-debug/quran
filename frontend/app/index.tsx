@@ -348,7 +348,7 @@ export default function QuranReader() {
                 <Image
                   source={{ uri: leftPageData.image }}
                   style={styles.pageImage}
-                  resizeMode="contain"
+                  resizeMode="stretch"
                 />
               ) : (
                 <View style={styles.emptyPage}>
@@ -357,16 +357,13 @@ export default function QuranReader() {
               )}
             </View>
 
-            {/* Page Divider */}
-            <View style={styles.pageDivider} />
-
             {/* Right Page (current page in reading order) */}
             <View style={styles.pageContainer}>
               {rightPageData ? (
                 <Image
                   source={{ uri: rightPageData.image }}
                   style={styles.pageImage}
-                  resizeMode="contain"
+                  resizeMode="stretch"
                 />
               ) : (
                 <View style={styles.emptyPage} />
