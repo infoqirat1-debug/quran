@@ -564,7 +564,7 @@ export default function QuranReader() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
