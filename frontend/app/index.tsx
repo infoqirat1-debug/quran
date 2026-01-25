@@ -594,7 +594,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 8,
+    paddingHorizontal: 2,
+    paddingVertical: 2,
   },
   pageContainer: {
     flex: 1,
@@ -602,17 +603,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#f5f5dc",
-    borderRadius: 4,
   },
   pageImage: {
     width: "100%",
     height: "100%",
   },
   pageDivider: {
-    width: 4,
-    height: "95%",
-    backgroundColor: "#2a2a2a",
-    marginHorizontal: 2,
+    width: 2,
+    height: "100%",
+    backgroundColor: "#1a1a1a",
   },
   emptyPage: {
     flex: 1,
