@@ -411,21 +411,21 @@ export default function QuranReader() {
             </TouchableOpacity>
           </View>
 
-          {/* Bottom Bar - Arabic style: Left=Next, Right=Previous */}
+          {/* Bottom Bar - Arabic style navigation */}
           <View style={styles.bottomBar}>
-            {/* LEFT side button - goes to NEXT (higher page numbers) */}
+            {/* LEFT button (← arrow) - Goes to NEXT pages (higher numbers) */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
-                currentPage <= 1 && styles.pageNavButtonDisabled,
+                currentPage + 2 > totalPages && styles.pageNavButtonDisabled,
               ]}
-              onPress={goToPreviousPage}
-              disabled={currentPage <= 1}
+              onPress={goToNextPage}
+              disabled={currentPage + 2 > totalPages}
             >
               <Ionicons
                 name="chevron-back"
                 size={28}
-                color={currentPage <= 1 ? "#666" : "#fff"}
+                color={currentPage + 2 > totalPages ? "#666" : "#fff"}
               />
             </TouchableOpacity>
 
@@ -437,19 +437,19 @@ export default function QuranReader() {
               <Text style={styles.totalPages}>of {totalPages}</Text>
             </View>
 
-            {/* RIGHT side button - goes to PREVIOUS (lower page numbers) */}
+            {/* RIGHT button (→ arrow) - Goes to PREVIOUS pages (lower numbers) */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
-                currentPage + 2 > totalPages && styles.pageNavButtonDisabled,
+                currentPage <= 1 && styles.pageNavButtonDisabled,
               ]}
-              onPress={goToNextPage}
-              disabled={currentPage + 2 > totalPages}
+              onPress={goToPreviousPage}
+              disabled={currentPage <= 1}
             >
               <Ionicons
                 name="chevron-forward"
                 size={28}
-                color={currentPage + 2 > totalPages ? "#666" : "#fff"}
+                color={currentPage <= 1 ? "#666" : "#fff"}
               />
             </TouchableOpacity>
           </View>
