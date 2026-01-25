@@ -254,28 +254,11 @@ def crop_white_margins(img: Image.Image, threshold: int = 250, margin: int = 5) 
 
 def get_pdf_page_as_base64(page_number: int, quality: int = 85, crop: bool = True) -> str:
     """Convert a PDF page to base64 encoded JPEG image with optional cropping"""
-    cache_key = f"{page_number}_{crop}"
+    cache_key = f"{page_number}_{crop}_v2"
     if cache_key in page_cache:
         return page_cache[cache_key]
     
-    # Check if pre-converted image exists
-    image_path = PAGES_DIR / f"page_{page_number:04d}.png"
-    if image_path.exists():
-        with open(image_path, "rb") as f:
-            img_data = f.read()
-            img = Image.open(io.BytesIO(img_data))
-            
-            # Crop white margins if requested
-            if crop:
-                img = crop_white_margins(img, threshold=245, margin=2)
-            
-            buffer = io.BytesIO()
-            img.convert('RGB').save(buffer, format='JPEG', quality=quality)
-            base64_str = base64.b64encode(buffer.getvalue()).decode('utf-8')
-            page_cache[cache_key] = base64_str
-            return base64_str
-    
-    # Convert from PDF on-the-fly
+    # Convert from PDF on-the-fly (skip pre-converted images to ensure cropping)
     if not PDF_PATH.exists():
         raise HTTPException(status_code=404, detail="PDF file not found")
     
@@ -292,9 +275,9 @@ def get_pdf_page_as_base64(page_number: int, quality: int = 85, crop: bool = Tru
     # Convert to PIL Image
     img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
     
-    # Crop white margins if requested
+    # Crop white margins - more aggressive cropping
     if crop:
-        img = crop_white_margins(img, threshold=245, margin=2)
+        img = crop_white_margins(img, threshold=240, margin=0)
     
     buffer = io.BytesIO()
     img.save(buffer, format='JPEG', quality=quality)
