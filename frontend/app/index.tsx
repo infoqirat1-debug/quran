@@ -211,8 +211,11 @@ export default function QuranReader() {
   };
 
   const goToPage = (page: number) => {
-    // Ensure we go to an odd page for proper dual display
+    // Go directly to the requested page
+    // If page is even, show page-1 and page (so target surah is on left)
+    // If page is odd, show page and page+1 (so target surah is on right)
     const targetPage = page % 2 === 0 ? page - 1 : page;
+    console.log(`Going to page ${page}, adjusted to ${targetPage}`);
     loadPages(Math.max(1, targetPage));
     setShowNavModal(false);
   };
