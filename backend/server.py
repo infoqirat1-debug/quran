@@ -223,22 +223,56 @@ class ReadingProgress(BaseModel):
 # Cache for converted pages
 page_cache = {}
 
-def get_pdf_page_as_base64(page_number: int, quality: int = 85) -> str:
-    """Convert a PDF page to base64 encoded JPEG image"""
-    if page_number in page_cache:
-        return page_cache[page_number]
+def crop_white_margins(img: Image.Image, threshold: int = 250, margin: int = 5) -> Image.Image:
+    """Crop white margins from the image while keeping a small margin"""
+    import numpy as np
+    
+    # Convert to numpy array
+    img_array = np.array(img.convert('RGB'))
+    
+    # Find non-white pixels (threshold for near-white)
+    non_white = np.any(img_array < threshold, axis=2)
+    
+    # Find bounding box of non-white content
+    rows = np.any(non_white, axis=1)
+    cols = np.any(non_white, axis=0)
+    
+    if not rows.any() or not cols.any():
+        return img  # Return original if all white
+    
+    # Get the bounding box
+    row_indices = np.where(rows)[0]
+    col_indices = np.where(cols)[0]
+    
+    top = max(0, row_indices[0] - margin)
+    bottom = min(img_array.shape[0], row_indices[-1] + margin)
+    left = max(0, col_indices[0] - margin)
+    right = min(img_array.shape[1], col_indices[-1] + margin)
+    
+    # Crop the image
+    return img.crop((left, top, right, bottom))
+
+def get_pdf_page_as_base64(page_number: int, quality: int = 85, crop: bool = True) -> str:
+    """Convert a PDF page to base64 encoded JPEG image with optional cropping"""
+    cache_key = f"{page_number}_{crop}"
+    if cache_key in page_cache:
+        return page_cache[cache_key]
     
     # Check if pre-converted image exists
     image_path = PAGES_DIR / f"page_{page_number:04d}.png"
     if image_path.exists():
         with open(image_path, "rb") as f:
             img_data = f.read()
-            # Convert to JPEG for smaller size
             img = Image.open(io.BytesIO(img_data))
+            
+            # Crop white margins if requested
+            if crop:
+                img = crop_white_margins(img, threshold=245, margin=2)
+            
             buffer = io.BytesIO()
             img.convert('RGB').save(buffer, format='JPEG', quality=quality)
             base64_str = base64.b64encode(buffer.getvalue()).decode('utf-8')
-            page_cache[page_number] = base64_str
+            page_cache[cache_key] = base64_str
             return base64_str
     
     # Convert from PDF on-the-fly
@@ -251,12 +285,17 @@ def get_pdf_page_as_base64(page_number: int, quality: int = 85) -> str:
         raise HTTPException(status_code=404, detail=f"Page {page_number} not found. Valid range: 1-{len(doc)}")
     
     page = doc[page_number - 1]  # 0-indexed
-    zoom = 1.5  # Good balance of quality and size
+    zoom = 2.0  # Higher quality for cropping
     mat = fitz.Matrix(zoom, zoom)
     pix = page.get_pixmap(matrix=mat)
     
-    # Convert to JPEG
+    # Convert to PIL Image
     img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+    
+    # Crop white margins if requested
+    if crop:
+        img = crop_white_margins(img, threshold=245, margin=2)
+    
     buffer = io.BytesIO()
     img.save(buffer, format='JPEG', quality=quality)
     base64_str = base64.b64encode(buffer.getvalue()).decode('utf-8')
@@ -264,7 +303,7 @@ def get_pdf_page_as_base64(page_number: int, quality: int = 85) -> str:
     doc.close()
     
     # Cache the result
-    page_cache[page_number] = base64_str
+    page_cache[cache_key] = base64_str
     return base64_str
 
 # API Routes
