@@ -453,12 +453,13 @@ export default function QuranReader() {
         </View>
       )}
 
-      {/* Navigation Modal */}
+      {/* Navigation Modal - Landscape optimized */}
       <Modal
         visible={showNavModal}
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         onRequestClose={() => setShowNavModal(false)}
+        supportedOrientations={['landscape', 'landscape-left', 'landscape-right']}
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
