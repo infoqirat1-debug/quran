@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "stretch",
-    backgroundColor: "#f8f4e8",
+    backgroundColor: "#fff",
     paddingHorizontal: 60,
     marginLeft: 60,
     marginRight: 60,
