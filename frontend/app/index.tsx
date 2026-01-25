@@ -574,7 +574,7 @@ export default function QuranReader() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#f8f4e8",
   },
   readingArea: {
     flex: 1,
