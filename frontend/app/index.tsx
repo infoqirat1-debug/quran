@@ -594,13 +594,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "#f8f4e8",
+    gap: 0,
   },
   pageContainer: {
     flex: 1,
     height: "100%",
     justifyContent: "center",
     alignItems: "center",
+    margin: 0,
+    padding: 0,
   },
   pageImage: {
     width: "100%",
