@@ -413,7 +413,7 @@ export default function QuranReader() {
 
           {/* Bottom Bar */}
           <View style={styles.bottomBar}>
-            {/* Previous Page Button */}
+            {/* Previous Page Button - LEFT side with LEFT arrow */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
@@ -423,7 +423,7 @@ export default function QuranReader() {
               disabled={currentPage <= 1}
             >
               <Ionicons
-                name="chevron-forward"
+                name="chevron-back"
                 size={28}
                 color={currentPage <= 1 ? "#666" : "#fff"}
               />
@@ -437,7 +437,7 @@ export default function QuranReader() {
               <Text style={styles.totalPages}>of {totalPages}</Text>
             </View>
 
-            {/* Next Page Button */}
+            {/* Next Page Button - RIGHT side with RIGHT arrow */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
@@ -447,7 +447,7 @@ export default function QuranReader() {
               disabled={currentPage + 2 > totalPages}
             >
               <Ionicons
-                name="chevron-back"
+                name="chevron-forward"
                 size={28}
                 color={currentPage + 2 > totalPages ? "#666" : "#fff"}
               />
