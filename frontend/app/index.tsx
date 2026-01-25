@@ -63,6 +63,7 @@ export default function QuranReader() {
   const [navTab, setNavTab] = useState<"surah" | "juz" | "bookmark">("surah");
   const [showControls, setShowControls] = useState(true);
   const [isPageBookmarked, setIsPageBookmarked] = useState(false);
+  const [firstLoad, setFirstLoad] = useState(true);
   
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
