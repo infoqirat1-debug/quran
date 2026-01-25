@@ -523,11 +523,8 @@ export default function QuranReader() {
                   data={surahs}
                   renderItem={renderSurahItem}
                   keyExtractor={(item) => item.number.toString()}
-                  showsVerticalScrollIndicator={false}
-                  initialNumToRender={15}
-                  maxToRenderPerBatch={10}
-                  windowSize={5}
-                  removeClippedSubviews={true}
+                  showsVerticalScrollIndicator={true}
+                  initialNumToRender={20}
                 />
               )}
               {navTab === "juz" && juzList.length > 0 && (
@@ -535,11 +532,8 @@ export default function QuranReader() {
                   data={juzList}
                   renderItem={renderJuzItem}
                   keyExtractor={(item) => item.number.toString()}
-                  showsVerticalScrollIndicator={false}
+                  showsVerticalScrollIndicator={true}
                   initialNumToRender={15}
-                  maxToRenderPerBatch={10}
-                  windowSize={5}
-                  removeClippedSubviews={true}
                 />
               )}
               {navTab === "bookmark" && (
@@ -563,8 +557,7 @@ export default function QuranReader() {
                       data={bookmarks}
                       renderItem={renderBookmarkItem}
                       keyExtractor={(item) => item.id}
-                      showsVerticalScrollIndicator={false}
-                      initialNumToRender={10}
+                      showsVerticalScrollIndicator={true}
                     />
                   )}
                 </>
