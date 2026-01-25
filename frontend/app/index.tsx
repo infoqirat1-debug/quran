@@ -518,20 +518,28 @@ export default function QuranReader() {
 
             {/* List Content */}
             <View style={styles.listContainer}>
-              {navTab === "surah" && (
+              {navTab === "surah" && surahs.length > 0 && (
                 <FlatList
                   data={surahs}
                   renderItem={renderSurahItem}
                   keyExtractor={(item) => item.number.toString()}
                   showsVerticalScrollIndicator={false}
+                  initialNumToRender={15}
+                  maxToRenderPerBatch={10}
+                  windowSize={5}
+                  removeClippedSubviews={true}
                 />
               )}
-              {navTab === "juz" && (
+              {navTab === "juz" && juzList.length > 0 && (
                 <FlatList
                   data={juzList}
                   renderItem={renderJuzItem}
                   keyExtractor={(item) => item.number.toString()}
                   showsVerticalScrollIndicator={false}
+                  initialNumToRender={15}
+                  maxToRenderPerBatch={10}
+                  windowSize={5}
+                  removeClippedSubviews={true}
                 />
               )}
               {navTab === "bookmark" && (
@@ -556,6 +564,7 @@ export default function QuranReader() {
                       renderItem={renderBookmarkItem}
                       keyExtractor={(item) => item.id}
                       showsVerticalScrollIndicator={false}
+                      initialNumToRender={10}
                     />
                   )}
                 </>
