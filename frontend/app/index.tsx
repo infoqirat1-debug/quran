@@ -684,16 +684,17 @@ const styles = StyleSheet.create({
     color: "#999",
     fontSize: 14,
   },
-  // Modal styles
+  // Modal styles - Landscape optimized
   modalContainer: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
+    flexDirection: "row",
   },
   modalContent: {
-    width: "80%",
-    height: "85%",
+    width: "60%",
+    height: "90%",
     backgroundColor: "#fff",
     borderRadius: 16,
     overflow: "hidden",
