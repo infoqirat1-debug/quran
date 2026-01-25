@@ -328,7 +328,7 @@ export default function QuranReader() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {/* Main Reading Area */}
       <TouchableOpacity
         style={styles.readingArea}
