@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useEffect } from "react";
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 export default function RootLayout() {
   useEffect(() => {
@@ -22,6 +22,25 @@ export default function RootLayout() {
     lockOrientation();
   }, []);
 
+  // For web, wrap in a landscape container
+  if (Platform.OS === 'web') {
+    return (
+      <View style={styles.webLandscapeContainer}>
+        <View style={styles.webLandscapeContent}>
+          <StatusBar hidden />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: "fade",
+            }}
+          >
+            <Stack.Screen name="index" />
+          </Stack>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <>
       <StatusBar hidden />
@@ -36,3 +55,19 @@ export default function RootLayout() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  webLandscapeContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#000',
+  },
+  webLandscapeContent: {
+    width: '100vw' as any,
+    height: '100vh' as any,
+    maxWidth: 1200,
+    maxHeight: 700,
+    aspectRatio: 16 / 9,
+  },
+});
