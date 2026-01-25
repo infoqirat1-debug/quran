@@ -411,33 +411,9 @@ export default function QuranReader() {
             </TouchableOpacity>
           </View>
 
-          {/* Bottom Bar */}
+          {/* Bottom Bar - Arabic style: Left=Next, Right=Previous */}
           <View style={styles.bottomBar}>
-            {/* Previous Page Button - LEFT side with LEFT arrow */}
-            <TouchableOpacity
-              style={[
-                styles.pageNavButton,
-                currentPage <= 1 && styles.pageNavButtonDisabled,
-              ]}
-              onPress={goToPreviousPage}
-              disabled={currentPage <= 1}
-            >
-              <Ionicons
-                name="chevron-back"
-                size={28}
-                color={currentPage <= 1 ? "#666" : "#fff"}
-              />
-            </TouchableOpacity>
-
-            {/* Page Info */}
-            <View style={styles.pageInfo}>
-              <Text style={styles.pageNumber}>
-                {currentPage} - {Math.min(currentPage + 1, totalPages)}
-              </Text>
-              <Text style={styles.totalPages}>of {totalPages}</Text>
-            </View>
-
-            {/* Next Page Button - RIGHT side with RIGHT arrow */}
+            {/* NEXT Page Button - LEFT side (Arabic reading direction) */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
@@ -450,6 +426,30 @@ export default function QuranReader() {
                 name="chevron-forward"
                 size={28}
                 color={currentPage + 2 > totalPages ? "#666" : "#fff"}
+              />
+            </TouchableOpacity>
+
+            {/* Page Info */}
+            <View style={styles.pageInfo}>
+              <Text style={styles.pageNumber}>
+                {currentPage} - {Math.min(currentPage + 1, totalPages)}
+              </Text>
+              <Text style={styles.totalPages}>of {totalPages}</Text>
+            </View>
+
+            {/* PREVIOUS Page Button - RIGHT side (Arabic reading direction) */}
+            <TouchableOpacity
+              style={[
+                styles.pageNavButton,
+                currentPage <= 1 && styles.pageNavButtonDisabled,
+              ]}
+              onPress={goToPreviousPage}
+              disabled={currentPage <= 1}
+            >
+              <Ionicons
+                name="chevron-back"
+                size={28}
+                color={currentPage <= 1 ? "#666" : "#fff"}
               />
             </TouchableOpacity>
           </View>
