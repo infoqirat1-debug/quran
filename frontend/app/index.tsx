@@ -592,22 +592,23 @@ const styles = StyleSheet.create({
   dualPageContainer: {
     flex: 1,
     flexDirection: "row",
-    backgroundColor: "#000",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
   },
   pageContainer: {
     flex: 1,
     height: "100%",
-    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "center",
   },
   pageImage: {
     width: "100%",
     height: "100%",
-    resizeMode: "cover",
+    resizeMode: "contain",
   },
   pageDivider: {
     width: 0,
-    height: "100%",
-    backgroundColor: "#000",
   },
   emptyPage: {
     flex: 1,
