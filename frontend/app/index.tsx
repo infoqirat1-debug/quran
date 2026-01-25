@@ -572,9 +572,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8f4e8",
+    padding: 0,
+    margin: 0,
   },
   readingArea: {
     flex: 1,
+    padding: 0,
+    margin: 0,
   },
   loadingContainer: {
     flex: 1,
