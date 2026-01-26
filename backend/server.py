@@ -58,7 +58,7 @@ SURAH_INDEX = [
     {"number": 12, "name": "Yusuf", "arabic": "يوسف", "verses": 111, "page": 329, "juz": 12},
     {"number": 13, "name": "Ar-Ra'd", "arabic": "الرعد", "verses": 43, "page": 347, "juz": 13},
     {"number": 14, "name": "Ibrahim", "arabic": "إبراهيم", "verses": 52, "page": 356, "juz": 13},
-    {"number": 15, "name": "Al-Hijr", "arabic": "الحجر", "verses": 99, "page": 356, "juz": 14},
+    {"number": 15, "name": "Al-Hijr", "arabic": "الحجر", "verses": 99, "page": 365, "juz": 14},
     {"number": 16, "name": "An-Nahl", "arabic": "النحل", "verses": 128, "page": 373, "juz": 14},
     {"number": 17, "name": "Al-Isra", "arabic": "الإسراء", "verses": 111, "page": 394, "juz": 15},
     {"number": 18, "name": "Al-Kahf", "arabic": "الكهف", "verses": 110, "page": 409, "juz": 15},
