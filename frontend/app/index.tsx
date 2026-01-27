@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   View,
   Text,
@@ -9,15 +9,13 @@ import {
   Dimensions,
   FlatList,
   Modal,
-  ScrollView,
-  Alert,
   Platform,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SURAH_INDEX, JUZ_INDEX, TOTAL_PAGES } from "../data/quranData";
+import { PAGE_IMAGES } from "../assets/pageImages";
 
-const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL || "";
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 // Types
@@ -44,20 +42,13 @@ interface Bookmark {
   created_at: string;
 }
 
-interface PageData {
-  page_number: number;
-  image: string;
-}
-
 export default function QuranReader() {
   // State
   const [currentPage, setCurrentPage] = useState(3); // Start from page 3 (Al-Fatihah)
-  const [totalPages, setTotalPages] = useState(850);
-  const [leftPageData, setLeftPageData] = useState<PageData | null>(null);
-  const [rightPageData, setRightPageData] = useState<PageData | null>(null);
+  const [totalPages] = useState(TOTAL_PAGES);
   const [loading, setLoading] = useState(true);
-  const [surahs, setSurahs] = useState<Surah[]>([]);
-  const [juzList, setJuzList] = useState<Juz[]>([]);
+  const [surahs] = useState<Surah[]>(SURAH_INDEX);
+  const [juzList] = useState<Juz[]>(JUZ_INDEX);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [showNavModal, setShowNavModal] = useState(false);
   const [navTab, setNavTab] = useState<"surah" | "juz" | "bookmark">("surah");
@@ -88,7 +79,7 @@ export default function QuranReader() {
       }
       controlsTimeoutRef.current = setTimeout(() => {
         setShowControls(false);
-      }, 8000); // 8 seconds
+      }, 8000);
     }
     return () => {
       if (controlsTimeoutRef.current) {
@@ -97,163 +88,101 @@ export default function QuranReader() {
     };
   }, [showControls, firstLoad]);
   
-  // Set firstLoad to false after a delay
   useEffect(() => {
     const timer = setTimeout(() => {
       setFirstLoad(false);
-    }, 10000); // After 10 seconds, allow auto-hide
+    }, 10000);
     return () => clearTimeout(timer);
   }, []);
 
   const loadInitialData = async () => {
     try {
-      // Load saved progress
       const savedPage = await AsyncStorage.getItem("currentPage");
       if (savedPage) {
         const pageNum = parseInt(savedPage);
-        // Ensure we start on an odd page for dual view
         const startPage = pageNum % 2 === 0 ? pageNum - 1 : pageNum;
         setCurrentPage(Math.max(1, startPage));
       }
-
-      // Load surahs
-      const surahsResponse = await fetch(`${BACKEND_URL}/api/surahs`);
-      if (surahsResponse.ok) {
-        const surahsData = await surahsResponse.json();
-        setSurahs(surahsData);
-      }
-
-      // Load juz
-      const juzResponse = await fetch(`${BACKEND_URL}/api/juz`);
-      if (juzResponse.ok) {
-        const juzData = await juzResponse.json();
-        setJuzList(juzData);
-      }
-
-      // Load bookmarks
       await loadBookmarks();
-
-      // Get total pages
-      const infoResponse = await fetch(`${BACKEND_URL}/api/info`);
-      if (infoResponse.ok) {
-        const info = await infoResponse.json();
-        setTotalPages(info.total_pages);
-      }
     } catch (error) {
       console.error("Error loading initial data:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
   const loadBookmarks = async () => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/bookmarks`);
-      if (response.ok) {
-        const data = await response.json();
-        setBookmarks(data);
+      const stored = await AsyncStorage.getItem("bookmarks");
+      if (stored) {
+        setBookmarks(JSON.parse(stored));
       }
     } catch (error) {
       console.error("Error loading bookmarks:", error);
     }
   };
 
-  // Load pages
-  const loadPages = useCallback(async (startPage: number) => {
-    setLoading(true);
+  const saveBookmarks = async (newBookmarks: Bookmark[]) => {
     try {
-      // Ensure startPage is odd for proper dual-page display (right page first)
-      const adjustedStart = startPage % 2 === 0 ? startPage - 1 : startPage;
-      
-      const response = await fetch(
-        `${BACKEND_URL}/api/pages?start=${adjustedStart}&count=2&quality=80`
-      );
-      
-      if (response.ok) {
-        const data = await response.json();
-        setTotalPages(data.total_pages);
-        
-        if (data.pages.length >= 2) {
-          // In Arabic Quran, pages are read right-to-left
-          // Right page is the current page, left page is the next
-          setRightPageData(data.pages[0]);
-          setLeftPageData(data.pages[1]);
-        } else if (data.pages.length === 1) {
-          setRightPageData(data.pages[0]);
-          setLeftPageData(null);
-        }
-        
-        // Save progress
-        await AsyncStorage.setItem("currentPage", adjustedStart.toString());
-        setCurrentPage(adjustedStart);
-      }
+      await AsyncStorage.setItem("bookmarks", JSON.stringify(newBookmarks));
+      setBookmarks(newBookmarks);
     } catch (error) {
-      console.error("Error loading pages:", error);
-    } finally {
-      setLoading(false);
+      console.error("Error saving bookmarks:", error);
     }
-  }, []);
+  };
 
-  // Load initial pages
-  useEffect(() => {
-    loadPages(currentPage);
-  }, []);
-
-  // Navigation functions
-  const goToNextPage = () => {
+  const goToNextPage = async () => {
     if (currentPage + 2 <= totalPages) {
-      loadPages(currentPage + 2);
+      const newPage = currentPage + 2;
+      setCurrentPage(newPage);
+      await AsyncStorage.setItem("currentPage", newPage.toString());
     }
   };
 
-  const goToPreviousPage = () => {
+  const goToPreviousPage = async () => {
     if (currentPage - 2 >= 1) {
-      loadPages(currentPage - 2);
+      const newPage = currentPage - 2;
+      setCurrentPage(newPage);
+      await AsyncStorage.setItem("currentPage", newPage.toString());
     }
   };
 
-  const goToPage = (page: number) => {
-    // Go directly to the requested page
-    // If page is even, show page-1 and page (so target surah is on left)
-    // If page is odd, show page and page+1 (so target surah is on right)
+  const goToPage = async (page: number) => {
     const targetPage = page % 2 === 0 ? page - 1 : page;
-    console.log(`Going to page ${page}, adjusted to ${targetPage}`);
-    loadPages(Math.max(1, targetPage));
+    const newPage = Math.max(1, targetPage);
+    setCurrentPage(newPage);
+    await AsyncStorage.setItem("currentPage", newPage.toString());
     setShowNavModal(false);
   };
 
-  // Bookmark functions
   const toggleBookmark = async () => {
-    try {
-      const existingBookmark = bookmarks.find(
-        (b) => b.page === currentPage || b.page === currentPage + 1
-      );
+    const existingIndex = bookmarks.findIndex(
+      (b) => b.page === currentPage || b.page === currentPage + 1
+    );
 
-      if (existingBookmark) {
-        // Remove bookmark
-        await fetch(`${BACKEND_URL}/api/bookmarks/${existingBookmark.id}`, {
-          method: "DELETE",
-        });
-      } else {
-        // Add bookmark
-        await fetch(`${BACKEND_URL}/api/bookmarks`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            page: currentPage,
-            label: `Page ${currentPage}-${currentPage + 1}`,
-          }),
-        });
-      }
-      await loadBookmarks();
-    } catch (error) {
-      console.error("Error toggling bookmark:", error);
+    if (existingIndex >= 0) {
+      const newBookmarks = bookmarks.filter((_, i) => i !== existingIndex);
+      await saveBookmarks(newBookmarks);
+    } else {
+      const newBookmark: Bookmark = {
+        id: Date.now().toString(),
+        page: currentPage,
+        label: `Page ${currentPage}-${currentPage + 1}`,
+        created_at: new Date().toISOString(),
+      };
+      await saveBookmarks([newBookmark, ...bookmarks]);
     }
+  };
+
+  const deleteBookmark = async (id: string) => {
+    const newBookmarks = bookmarks.filter((b) => b.id !== id);
+    await saveBookmarks(newBookmarks);
   };
 
   const handleScreenTap = () => {
     setShowControls(!showControls);
   };
 
-  // Find current Surah
   const getCurrentSurah = () => {
     for (let i = surahs.length - 1; i >= 0; i--) {
       if (surahs[i].page <= currentPage + 1) {
@@ -264,8 +193,9 @@ export default function QuranReader() {
   };
 
   const currentSurah = getCurrentSurah();
+  const rightPageNum = currentPage;
+  const leftPageNum = currentPage + 1;
 
-  // Render Surah list item
   const renderSurahItem = ({ item }: { item: Surah }) => (
     <TouchableOpacity
       style={styles.listItem}
@@ -285,7 +215,6 @@ export default function QuranReader() {
     </TouchableOpacity>
   );
 
-  // Render Juz list item
   const renderJuzItem = ({ item }: { item: Juz }) => (
     <TouchableOpacity
       style={styles.listItem}
@@ -303,7 +232,6 @@ export default function QuranReader() {
     </TouchableOpacity>
   );
 
-  // Render Bookmark list item
   const renderBookmarkItem = ({ item }: { item: Bookmark }) => (
     <TouchableOpacity
       style={styles.listItem}
@@ -317,12 +245,7 @@ export default function QuranReader() {
         <Text style={styles.listItemDetail}>Page {item.page}</Text>
       </View>
       <TouchableOpacity
-        onPress={async () => {
-          await fetch(`${BACKEND_URL}/api/bookmarks/${item.id}`, {
-            method: "DELETE",
-          });
-          loadBookmarks();
-        }}
+        onPress={() => deleteBookmark(item.id)}
         style={styles.deleteButton}
       >
         <Ionicons name="trash-outline" size={20} color="#ff4444" />
@@ -332,7 +255,6 @@ export default function QuranReader() {
 
   return (
     <View style={styles.container}>
-      {/* Main Reading Area */}
       <TouchableOpacity
         style={styles.readingArea}
         activeOpacity={1}
@@ -341,15 +263,15 @@ export default function QuranReader() {
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#D4AF37" />
-            <Text style={styles.loadingText}>Loading pages...</Text>
+            <Text style={styles.loadingText}>Loading Quran...</Text>
           </View>
         ) : (
           <View style={styles.dualPageContainer}>
-            {/* Left Page (next page in reading order) */}
+            {/* Left Page */}
             <View style={styles.pageContainer}>
-              {leftPageData ? (
+              {leftPageNum <= totalPages && PAGE_IMAGES[leftPageNum] ? (
                 <Image
-                  source={{ uri: leftPageData.image }}
+                  source={PAGE_IMAGES[leftPageNum]}
                   style={styles.pageImage}
                   resizeMode="stretch"
                 />
@@ -360,11 +282,11 @@ export default function QuranReader() {
               )}
             </View>
 
-            {/* Right Page (current page in reading order) */}
+            {/* Right Page */}
             <View style={styles.pageContainer}>
-              {rightPageData ? (
+              {PAGE_IMAGES[rightPageNum] ? (
                 <Image
-                  source={{ uri: rightPageData.image }}
+                  source={PAGE_IMAGES[rightPageNum]}
                   style={styles.pageImage}
                   resizeMode="stretch"
                 />
@@ -376,10 +298,8 @@ export default function QuranReader() {
         )}
       </TouchableOpacity>
 
-      {/* Controls Overlay */}
       {showControls && (
         <View style={styles.controlsOverlay}>
-          {/* Top Bar */}
           <View style={styles.topBar}>
             <TouchableOpacity
               style={styles.navButton}
@@ -392,17 +312,12 @@ export default function QuranReader() {
               {currentSurah && (
                 <>
                   <Text style={styles.surahName}>{currentSurah.arabic}</Text>
-                  <Text style={styles.surahNameEnglish}>
-                    {currentSurah.name}
-                  </Text>
+                  <Text style={styles.surahNameEnglish}>{currentSurah.name}</Text>
                 </>
               )}
             </View>
 
-            <TouchableOpacity
-              style={styles.navButton}
-              onPress={toggleBookmark}
-            >
+            <TouchableOpacity style={styles.navButton} onPress={toggleBookmark}>
               <Ionicons
                 name={isPageBookmarked ? "bookmark" : "bookmark-outline"}
                 size={24}
@@ -411,9 +326,7 @@ export default function QuranReader() {
             </TouchableOpacity>
           </View>
 
-          {/* Bottom Bar - Arabic style navigation */}
           <View style={styles.bottomBar}>
-            {/* LEFT button (← arrow) - Goes to NEXT pages (higher numbers) */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
@@ -429,7 +342,6 @@ export default function QuranReader() {
               />
             </TouchableOpacity>
 
-            {/* Page Info */}
             <View style={styles.pageInfo}>
               <Text style={styles.pageNumber}>
                 {currentPage} - {Math.min(currentPage + 1, totalPages)}
@@ -437,7 +349,6 @@ export default function QuranReader() {
               <Text style={styles.totalPages}>of {totalPages}</Text>
             </View>
 
-            {/* RIGHT button (→ arrow) - Goes to PREVIOUS pages (lower numbers) */}
             <TouchableOpacity
               style={[
                 styles.pageNavButton,
@@ -456,7 +367,6 @@ export default function QuranReader() {
         </View>
       )}
 
-      {/* Navigation Modal - Landscape optimized */}
       <Modal
         visible={showNavModal}
         animationType="fade"
@@ -466,7 +376,6 @@ export default function QuranReader() {
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            {/* Modal Header */}
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Navigation</Text>
               <TouchableOpacity
@@ -477,18 +386,12 @@ export default function QuranReader() {
               </TouchableOpacity>
             </View>
 
-            {/* Tabs */}
             <View style={styles.tabContainer}>
               <TouchableOpacity
                 style={[styles.tab, navTab === "surah" && styles.activeTab]}
                 onPress={() => setNavTab("surah")}
               >
-                <Text
-                  style={[
-                    styles.tabText,
-                    navTab === "surah" && styles.activeTabText,
-                  ]}
-                >
+                <Text style={[styles.tabText, navTab === "surah" && styles.activeTabText]}>
                   Surah
                 </Text>
               </TouchableOpacity>
@@ -496,12 +399,7 @@ export default function QuranReader() {
                 style={[styles.tab, navTab === "juz" && styles.activeTab]}
                 onPress={() => setNavTab("juz")}
               >
-                <Text
-                  style={[
-                    styles.tabText,
-                    navTab === "juz" && styles.activeTabText,
-                  ]}
-                >
+                <Text style={[styles.tabText, navTab === "juz" && styles.activeTabText]}>
                   Juz
                 </Text>
               </TouchableOpacity>
@@ -509,20 +407,14 @@ export default function QuranReader() {
                 style={[styles.tab, navTab === "bookmark" && styles.activeTab]}
                 onPress={() => setNavTab("bookmark")}
               >
-                <Text
-                  style={[
-                    styles.tabText,
-                    navTab === "bookmark" && styles.activeTabText,
-                  ]}
-                >
+                <Text style={[styles.tabText, navTab === "bookmark" && styles.activeTabText]}>
                   Bookmarks
                 </Text>
               </TouchableOpacity>
             </View>
 
-            {/* List Content */}
             <View style={styles.listContainer}>
-              {navTab === "surah" && surahs.length > 0 && (
+              {navTab === "surah" && (
                 <FlatList
                   data={surahs}
                   renderItem={renderSurahItem}
@@ -531,7 +423,7 @@ export default function QuranReader() {
                   initialNumToRender={20}
                 />
               )}
-              {navTab === "juz" && juzList.length > 0 && (
+              {navTab === "juz" && (
                 <FlatList
                   data={juzList}
                   renderItem={renderJuzItem}
@@ -544,14 +436,8 @@ export default function QuranReader() {
                 <>
                   {bookmarks.length === 0 ? (
                     <View style={styles.emptyBookmarks}>
-                      <Ionicons
-                        name="bookmark-outline"
-                        size={48}
-                        color="#999"
-                      />
-                      <Text style={styles.emptyBookmarksText}>
-                        No bookmarks yet
-                      </Text>
+                      <Ionicons name="bookmark-outline" size={48} color="#999" />
+                      <Text style={styles.emptyBookmarksText}>No bookmarks yet</Text>
                       <Text style={styles.emptyBookmarksSubtext}>
                         Tap the bookmark icon while reading to add one
                       </Text>
@@ -575,234 +461,68 @@ export default function QuranReader() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-    padding: 0,
-    margin: 0,
-  },
-  readingArea: {
-    flex: 1,
-    padding: 0,
-    margin: 0,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loadingText: {
-    color: "#fff",
-    marginTop: 12,
-    fontSize: 16,
-  },
+  container: { flex: 1, backgroundColor: "#fff", padding: 0, margin: 0 },
+  readingArea: { flex: 1, padding: 0, margin: 0 },
+  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  loadingText: { color: "#333", marginTop: 12, fontSize: 16 },
   dualPageContainer: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "stretch",
-    backgroundColor: "#fff",
-    paddingHorizontal: 60,
-    marginLeft: 60,
-    marginRight: 60,
+    flex: 1, flexDirection: "row", justifyContent: "center", alignItems: "stretch",
+    backgroundColor: "#fff", paddingHorizontal: 60, marginLeft: 60, marginRight: 60,
   },
-  pageContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  pageImage: {
-    flex: 1,
-    width: "100%",
-    height: "100%",
-  },
-  pageDivider: {
-    width: 0,
-  },
-  emptyPage: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#1a1a1a",
-  },
-  emptyPageText: {
-    fontSize: 18,
-    color: "#666",
-  },
-  controlsOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: "space-between",
-    pointerEvents: "box-none",
-  },
+  pageContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  pageImage: { flex: 1, width: "100%", height: "100%" },
+  emptyPage: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#1a1a1a" },
+  emptyPageText: { fontSize: 18, color: "#666" },
+  controlsOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "space-between", pointerEvents: "box-none" },
   topBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: "rgba(0,0,0,0.7)",
   },
-  navButton: {
-    padding: 8,
-  },
-  titleContainer: {
-    alignItems: "center",
-  },
-  surahName: {
-    color: "#D4AF37",
-    fontSize: 22,
-    fontWeight: "bold",
-  },
-  surahNameEnglish: {
-    color: "#fff",
-    fontSize: 14,
-  },
+  navButton: { padding: 8 },
+  titleContainer: { alignItems: "center" },
+  surahName: { color: "#D4AF37", fontSize: 22, fontWeight: "bold" },
+  surahNameEnglish: { color: "#fff", fontSize: 14 },
   bottomBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingHorizontal: 24, paddingVertical: 12, backgroundColor: "rgba(0,0,0,0.7)",
   },
   pageNavButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(212,175,55,0.3)",
-    justifyContent: "center",
-    alignItems: "center",
+    width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(212,175,55,0.3)",
+    justifyContent: "center", alignItems: "center",
   },
-  pageNavButtonDisabled: {
-    backgroundColor: "rgba(100,100,100,0.3)",
-  },
-  pageInfo: {
-    alignItems: "center",
-  },
-  pageNumber: {
-    color: "#D4AF37",
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-  totalPages: {
-    color: "#999",
-    fontSize: 14,
-  },
-  // Modal styles - Landscape optimized
-  modalContainer: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
-  },
-  modalContent: {
-    width: "60%",
-    height: "90%",
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    overflow: "hidden",
-  },
+  pageNavButtonDisabled: { backgroundColor: "rgba(100,100,100,0.3)" },
+  pageInfo: { alignItems: "center" },
+  pageNumber: { color: "#D4AF37", fontSize: 20, fontWeight: "bold" },
+  totalPages: { color: "#999", fontSize: 14 },
+  modalContainer: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", flexDirection: "row" },
+  modalContent: { width: "60%", height: "90%", backgroundColor: "#fff", borderRadius: 16, overflow: "hidden" },
   modalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#eee",
   },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#333",
-  },
-  closeButton: {
-    padding: 4,
-  },
-  tabContainer: {
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  activeTab: {
-    borderBottomWidth: 3,
-    borderBottomColor: "#D4AF37",
-  },
-  tabText: {
-    fontSize: 16,
-    color: "#666",
-  },
-  activeTabText: {
-    color: "#D4AF37",
-    fontWeight: "bold",
-  },
-  listContainer: {
-    flex: 1,
-  },
+  modalTitle: { fontSize: 22, fontWeight: "bold", color: "#333" },
+  closeButton: { padding: 4 },
+  tabContainer: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#eee" },
+  tab: { flex: 1, paddingVertical: 14, alignItems: "center" },
+  activeTab: { borderBottomWidth: 3, borderBottomColor: "#D4AF37" },
+  tabText: { fontSize: 16, color: "#666" },
+  activeTabText: { color: "#D4AF37", fontWeight: "bold" },
+  listContainer: { flex: 1 },
   listItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
+    flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12,
+    borderBottomWidth: 1, borderBottomColor: "#f0f0f0",
   },
   listItemNumber: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#1a5f3c",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
+    width: 40, height: 40, borderRadius: 20, backgroundColor: "#1a5f3c",
+    justifyContent: "center", alignItems: "center", marginRight: 12,
   },
-  listItemNumberText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "bold",
-  },
-  listItemContent: {
-    flex: 1,
-  },
-  listItemArabic: {
-    fontSize: 20,
-    color: "#333",
-    textAlign: "left",
-  },
-  listItemName: {
-    fontSize: 16,
-    color: "#333",
-    fontWeight: "500",
-  },
-  listItemDetail: {
-    fontSize: 12,
-    color: "#999",
-    marginTop: 2,
-  },
-  deleteButton: {
-    padding: 8,
-  },
-  emptyBookmarks: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 40,
-  },
-  emptyBookmarksText: {
-    fontSize: 18,
-    color: "#666",
-    marginTop: 16,
-  },
-  emptyBookmarksSubtext: {
-    fontSize: 14,
-    color: "#999",
-    marginTop: 8,
-    textAlign: "center",
-  },
+  listItemNumberText: { color: "#fff", fontSize: 14, fontWeight: "bold" },
+  listItemContent: { flex: 1 },
+  listItemArabic: { fontSize: 20, color: "#333", textAlign: "left" },
+  listItemName: { fontSize: 16, color: "#333", fontWeight: "500" },
+  listItemDetail: { fontSize: 12, color: "#999", marginTop: 2 },
+  deleteButton: { padding: 8 },
+  emptyBookmarks: { flex: 1, justifyContent: "center", alignItems: "center", padding: 40 },
+  emptyBookmarksText: { fontSize: 18, color: "#666", marginTop: 16 },
+  emptyBookmarksSubtext: { fontSize: 14, color: "#999", marginTop: 8, textAlign: "center" },
 });
