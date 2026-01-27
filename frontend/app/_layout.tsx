@@ -7,19 +7,32 @@ import { Platform, StyleSheet, View } from "react-native";
 
 export default function RootLayout() {
   useEffect(() => {
-    // Lock to landscape mode (with error handling for unsupported environments)
+    // Force landscape mode on app start and prevent any rotation
     const lockOrientation = async () => {
       try {
-        // Only try to lock orientation on native platforms
         if (Platform.OS !== 'web') {
-          await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
+          // First unlock to reset any previous state
+          await ScreenOrientation.unlockAsync();
+          // Then lock to landscape only
+          await ScreenOrientation.lockAsync(
+            ScreenOrientation.OrientationLock.LANDSCAPE
+          );
         }
       } catch (error) {
-        // Silently fail if orientation lock is not supported
         console.log("Screen orientation lock not supported:", error);
       }
     };
+    
     lockOrientation();
+    
+    // Add listener to re-lock if orientation somehow changes
+    const subscription = ScreenOrientation.addOrientationChangeListener(() => {
+      lockOrientation();
+    });
+    
+    return () => {
+      ScreenOrientation.removeOrientationChangeListener(subscription);
+    };
   }, []);
 
   // For web, wrap in a landscape container
