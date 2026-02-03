@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   surahNameEnglish: { color: "#fff", fontSize: 14 },
   bottomBar: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingHorizontal: 24, paddingVertical: 12, backgroundColor: "rgba(0,0,0,0.7)",
+    paddingHorizontal: 80, paddingVertical: 12, backgroundColor: "rgba(0,0,0,0.7)",
   },
   pageNavButton: {
     width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(212,175,55,0.3)",
