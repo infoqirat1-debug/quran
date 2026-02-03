@@ -342,11 +342,14 @@ export default function QuranReader() {
               />
             </TouchableOpacity>
 
-            <View style={styles.pageInfo}>
-              <Text style={styles.pageNumber}>
-                {currentPage} - {Math.min(currentPage + 1, totalPages)}
-              </Text>
-              <Text style={styles.totalPages}>of {totalPages}</Text>
+            {/* Left page number */}
+            <View style={styles.pageNumLeft}>
+              <Text style={styles.pageNumber}>{Math.min(currentPage + 1, totalPages)}</Text>
+            </View>
+
+            {/* Right page number */}
+            <View style={styles.pageNumRight}>
+              <Text style={styles.pageNumber}>{currentPage}</Text>
             </View>
 
             <TouchableOpacity
