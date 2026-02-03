@@ -165,17 +165,15 @@ export default function QuranReader() {
   const goToPreviousPage = async () => {
     if (currentPage - 2 >= 1) {
       const newPage = currentPage - 2;
-      setCurrentPage(newPage);
-      await AsyncStorage.setItem("currentPage", newPage.toString());
+      animatePageChange(newPage);
     }
   };
 
   const goToPage = async (page: number) => {
     const targetPage = page % 2 === 0 ? page - 1 : page;
     const newPage = Math.max(1, targetPage);
-    setCurrentPage(newPage);
-    await AsyncStorage.setItem("currentPage", newPage.toString());
     setShowNavModal(false);
+    animatePageChange(newPage);
   };
 
   const toggleBookmark = async () => {
