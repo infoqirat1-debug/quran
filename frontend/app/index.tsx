@@ -58,6 +58,9 @@ export default function QuranReader() {
   const [firstLoad, setFirstLoad] = useState(true);
   
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Animation for smooth page transitions
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   // Load initial data
   useEffect(() => {
