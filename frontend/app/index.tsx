@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   controlsOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "space-between", pointerEvents: "box-none" },
   topBar: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: "rgba(0,0,0,0.7)",
+    paddingHorizontal: 80, paddingVertical: 12, backgroundColor: "rgba(0,0,0,0.7)",
   },
   navButton: { padding: 8 },
   titleContainer: { alignItems: "center" },
