@@ -494,6 +494,8 @@ const styles = StyleSheet.create({
     justifyContent: "center", alignItems: "center",
   },
   pageNavButtonDisabled: { backgroundColor: "rgba(100,100,100,0.3)" },
+  pageNumLeft: { flex: 1, alignItems: "center" },
+  pageNumRight: { flex: 1, alignItems: "center" },
   pageInfo: { alignItems: "center" },
   pageNumber: { color: "#D4AF37", fontSize: 20, fontWeight: "bold" },
   totalPages: { color: "#999", fontSize: 14 },
