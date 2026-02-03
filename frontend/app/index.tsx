@@ -287,7 +287,7 @@ export default function QuranReader() {
             <Text style={styles.loadingText}>Loading Quran...</Text>
           </View>
         ) : (
-          <View style={styles.dualPageContainer}>
+          <Animated.View style={[styles.dualPageContainer, { opacity: fadeAnim }]}>
             {/* Left Page */}
             <View style={styles.pageContainer}>
               {leftPageNum <= totalPages && PAGE_IMAGES[leftPageNum] ? (
@@ -315,7 +315,7 @@ export default function QuranReader() {
                 <View style={styles.emptyPage} />
               )}
             </View>
-          </View>
+          </Animated.View>
         )}
       </TouchableOpacity>
 
