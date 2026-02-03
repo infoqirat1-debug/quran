@@ -135,11 +135,30 @@ export default function QuranReader() {
     }
   };
 
+  // Smooth page transition animation
+  const animatePageChange = (newPage: number) => {
+    // Fade out
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: 100,
+      useNativeDriver: true,
+    }).start(() => {
+      // Change page
+      setCurrentPage(newPage);
+      AsyncStorage.setItem("currentPage", newPage.toString());
+      // Fade in
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }).start();
+    });
+  };
+
   const goToNextPage = async () => {
     if (currentPage + 2 <= totalPages) {
       const newPage = currentPage + 2;
-      setCurrentPage(newPage);
-      await AsyncStorage.setItem("currentPage", newPage.toString());
+      animatePageChange(newPage);
     }
   };
 
