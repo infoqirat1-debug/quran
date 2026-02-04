@@ -2,7 +2,7 @@
   "expo": {
     "name": "Quran Reader",
     "slug": "quran-reader",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "landscape",
     "icon": "./assets/images/icon.png",
     "scheme": "quran-reader",
@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": true,
+      "bundleIdentifier": "com.quranreader.app",
       "infoPlist": {
         "UISupportedInterfaceOrientations": [
           "UIInterfaceOrientationLandscapeLeft",
@@ -19,7 +20,10 @@
         "UISupportedInterfaceOrientations~ipad": [
           "UIInterfaceOrientationLandscapeLeft",
           "UIInterfaceOrientationLandscapeRight"
-        ]
+        ],
+        "UIRequiresFullScreen": true,
+        "UIStatusBarHidden": true,
+        "UIViewControllerBasedStatusBarAppearance": false
       }
     },
     "android": {
